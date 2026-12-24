@@ -12,6 +12,6 @@ A Node.js app on port 4000, packaged with Docker and built by GitHub Actions.
     curl http://localhost:4000
 
 ## Pipeline
-- Push to `main`: builds the image and pushes it to Docker Hub.
+- Push to `main`: builds the image and pushes it to GitHub Container Registry.
 - Pull request to `main`: builds the image only.
-- Required secrets: `DOCKER_USERNAME`, `DOCKER_PASSWORD`.
+- The workflow uses the built-in `GITHUB_TOKEN`; no Docker Hub secrets are required.
