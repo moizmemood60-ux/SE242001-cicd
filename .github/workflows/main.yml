@@ -1,21 +1,26 @@
 name: Build and Push Docker Image - Moiz SE242001
 
-# WHEN?
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
 
-# WHAT?
 jobs:
   build:
     runs-on: ubuntu-latest
-
-    # HOW?
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+
+      - name: Check secrets
+        env:
+          U: ${{ secrets.DOCKER_USERNAME }}
+          P: ${{ secrets.DOCKER_PASSWORD }}
+        run: |
+          if [ -z "$U" ]; then echo "DOCKER_USERNAME is missing"; exit 1; fi
+          if [ -z "$P" ]; then echo "DOCKER_PASSWORD is missing"; exit 1; fi
+          echo "Both secrets found"
 
       - name: Login to Docker Hub
         uses: docker/login-action@v4
@@ -30,13 +35,5 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          # build on pull requests, push only on a real push to main
           push: ${{ github.event_name == 'push' }}
           tags: ${{ secrets.DOCKER_USERNAME }}/se242001-app:latest
-      - name: Check secrets
-        env:
-          U: ${{ secrets.DOCKER_USERNAME }}
-          P: ${{ secrets.DOCKER_PASSWORD }}
-        run: |
-          if [ -n "$U" ]; then echo "username found"; else echo "username MISSING"; fi
-          if [ -n "$P" ]; then echo "password found"; else echo "password MISSING"; fi
