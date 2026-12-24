@@ -1,4 +1,4 @@
-name: Build and Push Docker Image - Moiz SE242001
+name: SE242001 CI/CD Pipeline - Moiz
 
 on:
   workflow_dispatch:
@@ -13,9 +13,21 @@ jobs:
     permissions:
       contents: read
       packages: write
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+
+      - name: Verify GitHub authentication secret
+        if: github.event_name == 'push'
+        env:
+          GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$GITHUB_AUTH_TOKEN" ]; then
+            echo "::error::GITHUB_TOKEN is unavailable"
+            exit 1
+          fi
+          echo "GitHub Container Registry authentication is available"
 
       - name: Login to GitHub Container Registry
         if: github.event_name == 'push'
@@ -25,9 +37,32 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and Push
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and Push Docker Image
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: .
           push: ${{ github.event_name == 'push' }}
-          tags: ghcr.io/${{ github.repository_owner }}/se242001-app:latest
+          load: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/se242001-app:latest
+            ghcr.io/${{ github.repository_owner }}/se242001-app:${{ github.sha }}
+
+      - name: Smoke test Docker Image
+        run: |
+          image="docker.io/se242001-app:smoke"
+          docker build --tag "$image" .
+          container_id=$(docker run --detach --publish 4000:4000 "$image")
+          trap 'docker rm --force "$container_id" >/dev/null 2>&1 || true' EXIT
+          for attempt in 1 2 3 4 5; do
+            if response=$(curl --fail --silent http://127.0.0.1:4000/); then
+              echo "$response"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Container did not respond on port 4000"
+          exit 1
