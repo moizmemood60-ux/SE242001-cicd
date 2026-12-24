@@ -1,0 +1,10 @@
+{
+  "name": "se242001-cicd",
+  "version": "1.0.0",
+  "description": "DevOps CI/CD lab - Moiz (SE242001)",
+  "main": "app.js",
+  "author": "Moiz <moizmemood60@gmail.com>",
+  "scripts": {
+    "start": "node app.js"
+  }
+}
