@@ -33,3 +33,10 @@ jobs:
           # build on pull requests, push only on a real push to main
           push: ${{ github.event_name == 'push' }}
           tags: ${{ secrets.DOCKER_USERNAME }}/se242001-app:latest
+      - name: Check secrets
+        env:
+          U: ${{ secrets.DOCKER_USERNAME }}
+          P: ${{ secrets.DOCKER_PASSWORD }}
+        run: |
+          if [ -n "$U" ]; then echo "username found"; else echo "username MISSING"; fi
+          if [ -n "$P" ]; then echo "password found"; else echo "password MISSING"; fi
