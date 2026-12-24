@@ -1,6 +1,7 @@
 name: Build and Push Docker Image - Moiz SE242001
 
 on:
+  workflow_dispatch:
   push:
     branches: [ main ]
   pull_request:
